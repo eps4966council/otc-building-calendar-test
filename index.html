@@ -855,15 +855,8 @@ function prepareEvents(events) {
       return;
     }
 
-    const holiday = event.type === 'holiday';
-
-    if (holiday) {
-      upcoming.push({
-        ...event,
-        isPast: false
-      });
-      return;
-    }
+    // Building Events now contains the editable holiday notices.
+    if (event.type === 'holiday') return;
 
     const parsedEnd = event.endDate
       ? new Date(event.endDate)
@@ -906,21 +899,6 @@ function prepareEvents(events) {
   upcoming.sort((a, b) => {
     return new Date(a.sortDate) - new Date(b.sortDate);
   });
-
-  // Only explicit closure notices can replace the same day's holiday card.
-  const dateOf = event => vancouverDateKey(new Date(event.sortDate));
-  const closures = upcoming.filter(event =>
-    event.type !== 'holiday' && event.allDay && /^holiday closure$/i.test(String(event.title || '').trim())
-  );
-  for (const closure of closures) {
-    const holiday = upcoming.find(event =>
-      event.type === 'holiday' && dateOf(event) === dateOf(closure)
-    );
-    if (holiday) {
-      closure.title = holiday.title;
-      upcoming.splice(upcoming.indexOf(holiday), 1);
-    }
-  }
 
   return completedToday
     .slice(0, MAX_COMPLETED_TODAY)
